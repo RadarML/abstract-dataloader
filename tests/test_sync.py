@@ -12,9 +12,9 @@ from abstract_dataloader import generic, spec  # noqa: E402
 
 def test_sync_types():
     """Test synchronization protocols."""
-    assert is_bearable(generic.Empty(), spec.Synchronization)  # type: ignore
-    assert is_bearable(generic.Next("dummy"), spec.Synchronization)  # type: ignore
-    assert is_bearable(generic.Nearest("dummy"), spec.Synchronization)  # type: ignore
+    assert is_bearable(generic.Empty(), spec.Synchronization)
+    assert is_bearable(generic.Next("dummy"), spec.Synchronization)
+    assert is_bearable(generic.Nearest("dummy"), spec.Synchronization)
 
 
 def _make_timestamps():

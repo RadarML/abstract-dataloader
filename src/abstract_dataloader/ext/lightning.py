@@ -38,10 +38,10 @@ from abstract_dataloader.ext.torch import TransformedDataset
 from .sample import SampledDataset
 
 Sample = TypeVar("Sample")
-Raw = TypeVar("Raw", contravariant=True, bound=dict[str, Any])
+Raw = TypeVar("Raw", bound=dict[str, Any])
 Transformed = TypeVar("Transformed", bound=dict[str, Any])
 Collated = TypeVar("Collated", bound=dict[str, Any])
-Processed = TypeVar("Processed", covariant=True, bound=dict[str, Any])
+Processed = TypeVar("Processed", bound=dict[str, Any])
 
 
 class ADLDataModule(
@@ -235,6 +235,7 @@ class ADLDataModule(
             Pytorch dataloader with the configured transforms and settings
                 applied.
         """
+        split_args: dict[str, Any]
         if mode == "train" or dataset == "train":
             split_args = {"shuffle": True, "drop_last": True}
         elif mode == "val" or dataset == "val":

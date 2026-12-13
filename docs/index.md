@@ -82,7 +82,7 @@ Please report any bugs, type-related issues/inconsistencies, and feel free to su
 
     !!! info
 
-        You can test the hooks with `uv run pre-commit run`; these hooks (`ruff` + `pyright` + `pytest`) mirror the CI.
+        You can test the hooks with `uv run pre-commit run`; these hooks (`ruff` + `ty` + `pytest`) mirror the CI.
 
 === "Run Tests"
 

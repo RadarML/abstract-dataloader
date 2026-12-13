@@ -1,7 +1,7 @@
 """Transform compositions."""
 
 from collections.abc import Sequence
-from typing import Any, TypeVar, cast
+from typing import Any, Generic, TypeVar, cast
 
 import numpy as np
 
@@ -88,7 +88,7 @@ TSample = TypeVar("TSample", bound=dict[str, Any])
 TSampleMeta = TypeVar("TSampleMeta", bound=dict[str, Any])
 
 
-class DatasetMeta(spec.Dataset[TSampleMeta]):
+class DatasetMeta(spec.Dataset[TSampleMeta], Generic[TSample, TSampleMeta]):
     """Dataset wrapper that adds metadata to each sample.
 
     !!! warning

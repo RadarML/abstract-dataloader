@@ -1,5 +1,7 @@
 """Tests for ext.graph."""
 
+from typing import Any
+
 import pytest
 from beartype.claw import beartype_package
 
@@ -19,7 +21,7 @@ def test_basic():
     def _node_ab(a: int, b: int) -> int:
         return a + b
 
-    g = {
+    g: dict[str, Any] = {
         "node_a": graph.Node(
             transform=_node_a,
             output="a1",
