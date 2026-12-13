@@ -5,17 +5,15 @@ which transparently wraps an existing [`Dataset`][abstract_dataloader.spec.].
 """
 
 from collections.abc import Callable, Iterable
-from typing import Any, Generic, Literal, TypeVar
+from typing import Any, Literal
 
 import numpy as np
 from jaxtyping import Int64, Integer
 
 from abstract_dataloader import spec
 
-TSample = TypeVar("TSample")
 
-
-class SampledDataset(spec.Dataset[TSample], Generic[TSample]):
+class SampledDataset[TSample](spec.Dataset[TSample]):
     """Dataset wrapper which only exposes a subset of values.
 
     The sampling `mode` can be one of:
@@ -32,11 +30,11 @@ class SampledDataset(spec.Dataset[TSample], Generic[TSample]):
 
         This `SampledDataset` is fully ADL-compliant, and acts as a passthrough
         to an ADL-compliant [`Dataset`][abstract_dataloader.spec.]: if the
-        input dataset is a `Dataset[Sample]`, then the wrapped dataset is also
-        a `Dataset[Sample]`.
+        input dataset is a `Dataset[TSample]`, then the wrapped dataset is also
+        a `Dataset[TSample]`.
 
     Type Parameters:
-        `Sample`: dataset sample type.
+        TSample: dataset sample type.
 
     Args:
         dataset: underlying dataset.

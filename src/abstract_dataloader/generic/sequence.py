@@ -3,16 +3,12 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from multiprocessing.pool import ThreadPool
-from typing import Generic, TypeVar, cast
+from typing import cast
 
 import numpy as np
 from jaxtyping import Float64
 
 from abstract_dataloader import abstract, spec
-
-Sample = TypeVar("Sample")
-SampleStack = TypeVar("SampleStack")
-TMetadata = TypeVar("TMetadata", bound=spec.Metadata)
 
 
 @dataclass
@@ -26,9 +22,8 @@ class Metadata(spec.Metadata):
     timestamps: Float64[np.ndarray, "N"]
 
 
-class Window(
-    abstract.Sensor[SampleStack, Metadata],
-    Generic[SampleStack, Sample, TMetadata]
+class Window[SampleStack, Sample, TMetadata: spec.Metadata](
+    abstract.Sensor[SampleStack, Metadata]
 ):
     """Load sensor data across a time window using a sensor transform.
 
@@ -50,10 +45,10 @@ class Window(
     ```
 
     Type Parameters:
-        - `SampleStack`: a collated series of consecutive samples. Can simply be
+        SampleStack: a collated series of consecutive samples. Can simply be
             `list[Sample]`.
-        - `Sample`: single observation sample type.
-        - `TMetadata`: metadata type for the underlying sensor. Note that the
+        Sample: single observation sample type.
+        TMetadata: metadata type for the underlying sensor. Note that the
             `Window` wrapper doesn't actually have metadata type `TMetadata`;
             this type is just passed through from the sensor which is wrapped.
 
@@ -185,17 +180,10 @@ class Window(
         return f"{repr(self.sensor)} x [-{self.past}:+{self.future}]"
 
 
-TRaw = TypeVar("TRaw")
-TTransformed = TypeVar("TTransformed")
-TCollated = TypeVar("TCollated")
-TProcessed = TypeVar("TProcessed")
-
-
-class SequencePipeline(
+class SequencePipeline[TRaw, TTransformed, TCollated, TProcessed](
     spec.Pipeline[
         Sequence[TRaw], Sequence[TTransformed],
-        Sequence[TCollated], Sequence[TProcessed]],
-    Generic[TRaw, TTransformed, TCollated, TProcessed]
+        Sequence[TCollated], Sequence[TProcessed]]
 ):
     """Transform which passes an additional sequence axis through.
 
@@ -228,8 +216,11 @@ class SequencePipeline(
     ```
 
     Type Parameters:
-        - `TRaw`, `TTransformed`, `TCollated`, `TProcessed`: see
-          [`Pipeline`][abstract_dataloader.spec.].
+        TRaw: input data format of the wrapped
+            [`Pipeline`][abstract_dataloader.spec.].
+        TTransformed: data after the wrapped pipeline's `sample` step.
+        TCollated: data after the wrapped pipeline's `collate` step.
+        TProcessed: output data format of the wrapped pipeline.
 
     Args:
         pipeline: input pipeline.

@@ -26,7 +26,7 @@ The provided data module is based on the following assumptions:
 
 from collections.abc import Callable, Mapping, Sequence
 from functools import cache, cached_property, partial
-from typing import Any, Generic, Literal, TypeVar
+from typing import Any, Literal
 
 import lightning as L  # noqa: N812
 import numpy as np
@@ -37,16 +37,11 @@ from abstract_dataloader.ext.torch import TransformedDataset
 
 from .sample import SampledDataset
 
-Sample = TypeVar("Sample")
-Raw = TypeVar("Raw", bound=dict[str, Any])
-Transformed = TypeVar("Transformed", bound=dict[str, Any])
-Collated = TypeVar("Collated", bound=dict[str, Any])
-Processed = TypeVar("Processed", bound=dict[str, Any])
 
-
-class ADLDataModule(
-    L.LightningDataModule, Generic[Raw, Transformed, Collated, Processed]
-):
+class ADLDataModule[
+    Raw: dict[str, Any], Transformed: dict[str, Any],
+    Collated: dict[str, Any], Processed: dict[str, Any],
+](L.LightningDataModule):
     """Pytorch dataloader wrapper for ADL-compliant datasets.
 
     !!! info
@@ -66,10 +61,10 @@ class ADLDataModule(
         container is not.
 
     Type Parameters:
-        - `Raw`: raw data loaded from the dataset.
-        - `Transformed`: data following CPU-side transform.
-        - `Collated`: data format after collation; should be in pytorch tensors.
-        - `Processed`: data after GPU-side transform.
+        Raw: raw data loaded from the dataset.
+        Transformed: data following CPU-side transform.
+        Collated: data format after collation; should be in pytorch tensors.
+        Processed: data after GPU-side transform.
 
     Args:
         dataset: datasets or dataset constructors for each split.

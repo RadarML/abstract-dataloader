@@ -11,7 +11,7 @@
 Since data processing steps can vary wildly between domains, the lowest common denominator to describe a data transformation is simply a `Callable[[TRaw], TTransformed]`: a callable which takes an input data type, and converts it to some other data type. We provide this as the suggestively-named `Transform` protocol:
 
 ```python
-class Transform(Protocol, Generic[TRaw, TTransformed]):
+class Transform[TRaw, TTransformed](Protocol):
     """Sample or batch-wise transform."""
 
     def __call__(self, data: TRaw) -> TTransformed:
@@ -32,7 +32,7 @@ From a code portability standpoint, we can break down all transforms based on wh
 Within the first three (which are commonly used) the single-sample to batch transform stands out. We define this as a narrower type compared to a generic transform, which we refer to as [`Collate`][abstract_dataloader.spec.Collate], which is analogous to the `collate_fn` of a [pytorch dataloader](https://pytorch.org/docs/stable/data.html):
 
 ```
-class Collate(Protocol, Generic[TTransformed, TCollated]):
+class Collate[TTransformed, TCollated](Protocol):
     """Data collation."""
 
     def __call__(self, data: Sequence[TTransformed]) -> TCollated:
