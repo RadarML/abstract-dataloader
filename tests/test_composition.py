@@ -67,7 +67,7 @@ def test_window_uncropped(parallel) -> None:
 def test_transform():
     """Test sequence transforms."""
     pipeline = abstract.Pipeline(
-        sample=lambda data: data * 2,  # type: ignore
+        sample=lambda data: data * 2,
         collate=lambda data: data,
         batch=lambda data: [x * 5 for x in data])
     sequenced = generic.SequencePipeline(pipeline)
@@ -80,12 +80,12 @@ def test_transform():
 def test_parallel():
     """Test parallel transforms."""
     pipeline_a = abstract.Pipeline(
-        sample=lambda data: data * 2,  # type: ignore
+        sample=lambda data: data * 2,
         collate=lambda data: data,
         batch=lambda data: [x * 5 for x in data])
 
     pipeline_b = abstract.Pipeline(
-        sample=lambda data: data + 1,  # type: ignore
+        sample=lambda data: data + 1,
         collate=lambda data: data,
         batch=lambda data: [x + 2 for x in data])
 

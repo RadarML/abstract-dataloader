@@ -55,7 +55,7 @@ dev = [
     "pytest-cov",
     "beartype >= 0.20.0",
     "torch >= 2.2",
-    "pyright >= 1.0.0",
+    "ty >= 1.4.0",
     "ruff >= 0.10.0",
     # lightning extra: dev only - users should bring their own
     "lightning >= 2.0.0",

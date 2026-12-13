@@ -102,8 +102,8 @@ def test_multi_objective_spec_indexing():
     # Test callable indexing
     spec_callable = objective.MultiObjectiveSpec(
         objective=obj,
-        y_true=lambda x: x["data"][:2],  # type: ignore
-        y_pred=lambda x: x["output"] * 2,  # type: ignore
+        y_true=lambda x: x["data"][:2],
+        y_pred=lambda x: x["output"] * 2,
     )
     data_for_callable = {"data": [1, 2, 3, 4], "output": 5}
     assert spec_callable.index_y_true(data_for_callable) == [1, 2]
@@ -268,7 +268,7 @@ def test_multi_objective_spec_aux_indexing():
 
     # Callable: apply function to ground truth
     spec_callable = objective.MultiObjectiveSpec(
-        objective=obj, aux={"count": lambda x: len(x["mask"])}  # type: ignore
+        objective=obj, aux={"count": lambda x: len(x["mask"])}
     )
     assert spec_callable.index_aux(data)["count"] == 3
 

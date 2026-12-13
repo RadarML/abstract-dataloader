@@ -109,7 +109,7 @@ class Nearest(abstract.Synchronization):
         return {k: v[valid] for k, v in indices.items()}
 
 
-class Decimate(abstract.Synchronization):
+class Decimate(spec.Synchronization):
     """Decimate the samples created by another synchronization protocol.
 
     Supports "pre-sync" decimation or "post-sync" decimation:
