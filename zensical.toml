@@ -1,0 +1,179 @@
+[project]
+site_name = "Abstract Dataloader"
+site_url = "https://radarml.github.io/abstract-dataloader"
+repo_url = "https://github.com/RadarML/abstract-dataloader"
+repo_name = "abstract-dataloader"
+
+nav = [
+  { "About" = [
+    { "Home" = "index.md" },
+    { "Programming Model" = [
+      { "Data Loading" = "dataloader.md" },
+      { "Data Transforms" = "transforms.md" },
+    ] },
+    { "User's Guide" = "tutorial.md" },
+    { "Developer's Guide" = [
+      { "Usage" = "guide.md" },
+      { "Verification" = "verification.md" },
+      { "Type Systems" = "types.md" },
+    ] },
+  ] },
+  { "API" = [
+    { "spec" = "spec.md" },
+    { "abstract" = "abstract.md" },
+    { "generic" = "generic.md" },
+  ] },
+  { "Extensions" = [
+    { "Overview" = "extensions/index.md" },
+    { "ext.augment" = "extensions/augment.md" },
+    { "ext.graph" = "extensions/graph.md" },
+    { "ext.lightning" = "extensions/lightning.md" },
+    { "ext.objective" = "extensions/objective.md" },
+    { "ext.sampling" = "extensions/sample.md" },
+    { "ext.torch" = "extensions/torch.md" },
+    { "ext.types" = "extensions/types.md" },
+  ] },
+]
+
+extra_css = ["stylesheets/extra.css"]
+
+# ----------------------------------------------------------------------------
+# Theme
+# ----------------------------------------------------------------------------
+
+[project.theme]
+# Keep the Material for MkDocs look; switch to "modern" for the Zensical look.
+variant = "classic"
+features = [
+  "navigation.instant",
+  "navigation.expand",
+  "navigation.tabs",
+]
+
+[project.theme.icon]
+logo = "material/cube-outline"
+annotation = "material/arrow-right-circle"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "material/brightness-auto"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "purple"
+accent = "deep purple"
+toggle.icon = "material/weather-sunny"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "purple"
+accent = "deep purple"
+toggle.icon = "material/weather-night"
+toggle.name = "Switch to system preference"
+
+# ----------------------------------------------------------------------------
+# Plugins
+# ----------------------------------------------------------------------------
+
+[project.plugins.search]
+
+[project.plugins.autorefs]
+
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+markdown_description = """
+Abstract Dataloader (ADL) is a framework for defining modular, type-safe
+dataloaders for multimodal time-series data. It provides a protocol-based
+specification (Dataset, Trace, Sensor, Transform, Collate, Pipeline),
+abstract base classes, generic implementations, and optional extensions
+for building interoperable data loading pipelines across frameworks and
+modalities.
+"""
+
+[project.plugins.llmstxt.sections]
+"About" = [
+  { "index.md" = "Project overview and motivation" },
+  { "dataloader.md" = "Dataset/Trace/Sensor programming model for loading multimodal time-series data" },
+  { "transforms.md" = "Transform, Collate, and Pipeline protocols for data preprocessing" },
+  { "tutorial.md" = "User's guide for using ADL-compliant components" },
+  { "guide.md" = "Developer's guide for implementing ADL-compliant components using abstract base classes and type parameters" },
+  { "verification.md" = "Static (pyright) and runtime (beartype/jaxtyping) type checking" },
+  { "types.md" = "Setting up a type system with optree dataclasses and jaxtyping array annotations" },
+]
+"API" = [
+  { "spec.md" = "Protocol definitions for Metadata, Sensor, Synchronization, Trace, Dataset, Transform, Collate, and Pipeline" },
+  { "abstract.md" = "Abstract base class implementations of the spec protocols" },
+  { "generic.md" = "Generic reusable implementations of the spec protocols" },
+]
+"Extensions" = [
+  { "extensions/index.md" = "Overview of optional extension modules" },
+  { "extensions/augment.md" = "Data augmentation utilities" },
+  { "extensions/graph.md" = "Graph-structured data support" },
+  { "extensions/lightning.md" = "PyTorch Lightning integration" },
+  { "extensions/objective.md" = "Objective/loss function integration" },
+  { "extensions/sample.md" = "Sampling strategies" },
+  { "extensions/torch.md" = "PyTorch dataset and dataloader utilities" },
+  { "extensions/types.md" = "Type system utilities" },
+]
+
+[project.plugins.mkdocstrings]
+default_handler = "python_xref"
+
+[project.plugins.mkdocstrings.handlers.python_xref]
+inventories = [
+  "https://pytorch.org/docs/stable/objects.inv",
+  "https://docs.python.org/3/objects.inv",
+  "https://numpy.org/doc/stable/objects.inv",
+  "https://optree.readthedocs.io/en/latest/objects.inv",
+]
+
+[project.plugins.mkdocstrings.handlers.python_xref.options]
+docstring_style = "google"
+relative_crossrefs = true
+separate_signature = true
+line_length = 80
+show_signature_annotations = true
+signature_crossrefs = true
+show_root_full_path = true
+show_root_members_full_path = true
+show_symbol_type_heading = true
+show_root_heading = true
+show_root_toc_entry = true
+heading_level = 1
+check_crossrefs_exclude = [
+  "^torch\\.(.*)",
+  "^numpy\\.(.*)",
+]
+
+# ----------------------------------------------------------------------------
+# Markdown extensions
+# ----------------------------------------------------------------------------
+
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+
+[project.markdown_extensions.toc]
+permalink = true
+
+[project.markdown_extensions.pymdownx.emoji]
+emoji_index = "zensical.extensions.emoji.twemoji"
+emoji_generator = "zensical.extensions.emoji.to_svg"
+
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.snippets]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.pymdownx.superfences]
+
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.pymdownx.details]
