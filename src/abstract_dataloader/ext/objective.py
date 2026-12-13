@@ -15,12 +15,19 @@ import logging
 from abc import abstractmethod
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Generic, Literal, Protocol, cast, runtime_checkable
+from typing import (
+    Any,
+    Generic,
+    Literal,
+    Protocol,
+    TypeVar,
+    cast,
+    runtime_checkable,
+)
 
 import numpy as np
 import wadler_lindig as wl
 from jaxtyping import Float, Shaped, UInt8
-from typing_extensions import TypeVar
 
 from .types import TArray
 
