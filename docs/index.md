@@ -102,7 +102,7 @@ Please report any bugs, type-related issues/inconsistencies, and feel free to su
 
     Build docs with
     ```sh
-    uv run --extra docs mkdocs serve
+    uv run --extra docs zensical serve
     ```
 
     Documentation is automatically deployed to github pages via actions on push to `main`.
