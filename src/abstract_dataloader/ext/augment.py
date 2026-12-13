@@ -21,15 +21,18 @@ distributions:
 
 import os
 from collections.abc import Iterable
-from typing import Any, Generic, Protocol, TypeVar, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
-T = TypeVar("T", covariant=True)
 
 @runtime_checkable
-class Augmentation(Protocol, Generic[T]):
-    """A generic augmentation random generation policy."""
+class Augmentation[T](Protocol):
+    """A generic augmentation random generation policy.
+
+    Type Parameters:
+        T: type of the sampled augmentation parameter.
+    """
 
     def __call__(self, rng: np.random.Generator) -> T:
         """Sample the value of a data augmentation parameter."""

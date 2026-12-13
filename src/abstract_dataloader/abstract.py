@@ -36,7 +36,7 @@ types.
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from functools import cached_property
-from typing import Any, TypeVar, cast, overload
+from typing import Any, cast, overload
 
 import numpy as np
 from jaxtyping import Float, Int64, Integer
@@ -49,19 +49,16 @@ __all__ = [
     "Transform", "Collate"
 ]
 
-TSample = TypeVar("TSample")
-TMetadata = TypeVar("TMetadata", bound=spec.Metadata)
-TTrace = TypeVar("TTrace", bound=spec.Trace)
-
-
-class Sensor(ABC, spec.Sensor[TSample, TMetadata]):
+class Sensor[TSample, TMetadata: spec.Metadata](
+    ABC, spec.Sensor[TSample, TMetadata]
+):
     """Abstract Sensor Implementation.
 
     Type Parameters:
-        - `TSample`: sample data type which this `Sensor` returns. As a
+        TSample: sample data type which this `Sensor` returns. As a
             convention, we suggest returning "batched" data by default, i.e.
             with a leading singleton axis.
-        - `TMetadata`: metadata type associated with this sensor; must
+        TMetadata: metadata type associated with this sensor; must
             implement [`Metadata`][abstract_dataloader.spec.].
 
     Args:
@@ -147,11 +144,11 @@ class Sensor(ABC, spec.Sensor[TSample, TMetadata]):
         return f"{self.__class__.__name__}({self.name}, n={len(self)})"
 
 
-class Trace(spec.Trace[TSample]):
+class Trace[TSample](spec.Trace[TSample]):
     """A trace, consisting of multiple simultaneously-recording sensors.
 
     Type Parameters:
-        - `Sample`: sample data type which this `Sensor` returns. As a
+        TSample: sample data type which this `Trace` returns. As a
             convention, we suggest returning "batched" data by default, i.e.
             with a leading singleton axis.
 
@@ -252,11 +249,11 @@ class Trace(spec.Trace[TSample]):
         return self.sensors.values()
 
 
-class Dataset(spec.Dataset[TSample]):
+class Dataset[TSample](spec.Dataset[TSample]):
     """A dataset, consisting of multiple traces, nominally concatenated.
 
     Type Parameters:
-        - `TSample`: sample data type which this `Sensor` returns.
+        TSample: sample data type which this `Dataset` returns.
 
     Args:
         traces: traces which make up this dataset.
@@ -340,13 +337,7 @@ class Dataset(spec.Dataset[TSample]):
         return self.traces
 
 
-TRaw = TypeVar("TRaw")
-TTransformed = TypeVar("TTransformed")
-TCollated = TypeVar("TCollated")
-TProcessed = TypeVar("TProcessed")
-
-
-class Transform(spec.Transform[TRaw, TTransformed]):
+class Transform[TRaw, TTransformed](spec.Transform[TRaw, TTransformed]):
     """Sample or batch data transform.
 
     !!! warning
@@ -356,8 +347,8 @@ class Transform(spec.Transform[TRaw, TTransformed]):
         applied.
 
     Type Parameters:
-        - `TRaw`: Input data type.
-        - `TTransformed`: Output data type.
+        TRaw: Input data type.
+        TTransformed: Output data type.
 
     Args:
         transforms: transforms to apply sequentially; each output type
@@ -385,12 +376,14 @@ class Transform(spec.Transform[TRaw, TTransformed]):
         return self.transforms
 
 
-class Collate(spec.Collate[TTransformed, TCollated]):
+class Collate[TTransformed, TCollated](
+    spec.Collate[TTransformed, TCollated]
+):
     """Data collation.
 
     Type Parameters:
-        - `TTransformed`: Input data type.
-        - `TCollated`: Output data type.
+        TTransformed: Input data type.
+        TCollated: Output data type.
     """
 
     def __call__(self, data: Sequence[TTransformed]) -> TCollated:
@@ -405,16 +398,16 @@ class Collate(spec.Collate[TTransformed, TCollated]):
         return cast(TCollated, data)
 
 
-class Pipeline(
+class Pipeline[TRaw, TTransformed, TCollated, TProcessed](
     spec.Pipeline[TRaw, TTransformed, TCollated, TProcessed]
 ):
     """Dataloader transform pipeline.
 
     Type Parameters:
-        - `TRaw`: Input data format.
-        - `TTransformed`: Data after the first `transform` step.
-        - `TCollated`: Data after the second `collate` step.
-        - `TProcessed`: Output data format.
+        TRaw: Input data format.
+        TTransformed: Data after the first `transform` step.
+        TCollated: Data after the second `collate` step.
+        TProcessed: Output data format.
 
     Args:
         sample: sample transform; if `None`, the identity transform is used

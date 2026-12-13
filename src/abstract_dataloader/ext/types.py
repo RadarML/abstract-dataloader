@@ -4,9 +4,9 @@
 
     - Declare types as dataclasses using the provided [`dataclass`][.]
         decorator, which registers them to the global optree namespace.
-    - Set each class as `Generic[TArray]`, where [`TArray`][.] is a `TypeVar`
-        which is [`ArrayLike`][.], e.g., `torch.Tensor`, `jax.Array` or
-        `np.ndarray`.
+    - Make each class generic over an array type bounded by
+        [`ArrayLike`][.], e.g., `class Image[TArray: ArrayLike]`, so that it
+        can hold `torch.Tensor`, `jax.Array` or `np.ndarray`.
 """
 
 from dataclasses import field
@@ -42,4 +42,9 @@ class ArrayLike(Protocol):
 
 
 TArray = TypeVar("TArray", bound=ArrayLike)
-"""Type variable for [`ArrayLike`][^.] types."""
+"""Type variable for [`ArrayLike`][^.] types.
+
+Prefer declaring a type parameter directly instead (e.g.,
+`class Image[TArray: ArrayLike]`); this module-level `TypeVar` is kept for
+backwards compatibility.
+"""

@@ -1,7 +1,7 @@
 """Pytorch interfaces and compatibility wrappers."""
 
 from collections.abc import Iterable, Sequence
-from typing import Any, Generic, Literal, TypeVar
+from typing import Any, Literal
 
 import numpy as np
 import optree
@@ -10,13 +10,10 @@ from torch.nn.modules.module import _IncompatibleKeys
 
 from abstract_dataloader import abstract, spec
 
-TRaw = TypeVar("TRaw")
-TTransformed = TypeVar("TTransformed")
-TCollated = TypeVar("TCollated")
-TProcessed = TypeVar("TProcessed")
 
-
-class Collate(spec.Collate[TTransformed, TCollated]):
+class Collate[TTransformed, TCollated](
+    spec.Collate[TTransformed, TCollated]
+):
     """Generic numpy to pytorch collation.
 
     !!! info
@@ -34,8 +31,8 @@ class Collate(spec.Collate[TTransformed, TCollated]):
     | All other types | Passed through as a list.                            |
 
     Type Parameters:
-        - `TTransformed`: input sample type.
-        - `TCollated`: output collated type.
+        TTransformed: input sample type.
+        TCollated: output collated type.
 
     Args:
         mode: whether to `stack` or `concat` during collation.
@@ -76,9 +73,8 @@ class Collate(spec.Collate[TTransformed, TCollated]):
         return optree.tree_map(self._convert, *data)  # type: ignore
 
 
-class TransformedDataset(
-    torch.utils.data.Dataset[TTransformed],
-    Generic[TRaw, TTransformed]
+class TransformedDataset[TRaw, TTransformed](
+    torch.utils.data.Dataset[TTransformed]
 ):
     """Pytorch-compatible dataset with transformation applied.
 
@@ -86,8 +82,8 @@ class TransformedDataset(
     implementing a torch "map-style" dataset.
 
     Type Parameters:
-        - `TRaw`: raw data type from the dataloader.
-        - `TTransformed`: output data type from the provided transform function.
+        TRaw: raw data type from the dataloader.
+        TTransformed: output data type from the provided transform function.
 
     Args:
         dataset: source dataset.
@@ -127,7 +123,7 @@ class TransformedDataset(
         return [self.dataset, self.transform]
 
 
-class Pipeline(
+class Pipeline[TRaw, TTransformed, TCollated, TProcessed](
     torch.nn.Module,
     abstract.Pipeline[TRaw, TTransformed, TCollated, TProcessed]
 ):
@@ -139,10 +135,10 @@ class Pipeline(
     for any `nn.Module` objects, which are registered as submodules.
 
     Type Parameters:
-        - `TRaw`: Input data format.
-        - `TTransformed`: Data after the first `transform` step.
-        - `TCollated`: Data after the second `collate` step.
-        - `TProcessed`: Output data format.
+        TRaw: Input data format.
+        TTransformed: Data after the first `transform` step.
+        TCollated: Data after the second `collate` step.
+        TProcessed: Output data format.
 
     Args:
         sample: sample transform; if `None`, the identity transform is used

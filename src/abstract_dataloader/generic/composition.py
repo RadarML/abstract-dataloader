@@ -1,23 +1,21 @@
 """Transform compositions."""
 
 from collections.abc import Sequence
-from typing import Any, Generic, TypeVar, cast
+from typing import Any, cast
 
 import numpy as np
 
 from abstract_dataloader import spec
 
-TRaw = TypeVar("TRaw", bound=dict[str, Any])
-TTransformed = TypeVar("TTransformed", bound=dict[str, Any])
-TCollated = TypeVar("TCollated", bound=dict[str, Any])
-TProcessed = TypeVar("TProcessed", bound=dict[str, Any])
 
-
-class ParallelTransforms(spec.Transform[TRaw, TTransformed]):
+class ParallelTransforms[
+    TRaw: dict[str, Any], TTransformed: dict[str, Any]
+](spec.Transform[TRaw, TTransformed]):
     """Compose multiple transforms, similar to [`ParallelPipelines`][^.].
 
     Type Parameters:
-        - `PRaw`, `PTransformed`, [`Transform`][abstract_dataloader.spec.].
+        TRaw: input data type; see [`Transform`][abstract_dataloader.spec.].
+        TTransformed: output data type.
 
     Args:
         transforms: transforms to compose. The key indicates the subkey to
@@ -33,9 +31,10 @@ class ParallelTransforms(spec.Transform[TRaw, TTransformed]):
             {k: v(data[k]) for k, v in self.transforms.items()})
 
 
-class ParallelPipelines(
-    spec.Pipeline[TRaw, TTransformed, TCollated, TProcessed],
-):
+class ParallelPipelines[
+    TRaw: dict[str, Any], TTransformed: dict[str, Any],
+    TCollated: dict[str, Any], TProcessed: dict[str, Any],
+](spec.Pipeline[TRaw, TTransformed, TCollated, TProcessed]):
     """Compose multiple transforms in parallel.
 
     For example, with transforms `{"radar": radar_tf, "lidar": lidar_tf, ...}`,
@@ -51,13 +50,14 @@ class ParallelPipelines(
 
     !!! note
 
-        This implies that the type parameters must be `dict[str, Any]`, so this
-        class is parameterized by a separate set of
-        `Composed(Raw|Transformed|Collated|Processed)` types with this bound.
+        This implies that the type parameters must be bounded by
+        `dict[str, Any]`.
 
     Type Parameters:
-        - `PRaw`, `PTransformed`, `PCollated`, `PProcessed`: see
-          [`Pipeline`][abstract_dataloader.spec.].
+        TRaw: input data format; see [`Pipeline`][abstract_dataloader.spec.].
+        TTransformed: data after the `sample` step.
+        TCollated: data after the `collate` step.
+        TProcessed: output data format.
 
     Args:
         transforms: transforms to compose. The key indicates the subkey to
@@ -84,11 +84,9 @@ class ParallelPipelines(
             {k: v.batch(data[k]) for k, v in self.transforms.items()})
 
 
-TSample = TypeVar("TSample", bound=dict[str, Any])
-TSampleMeta = TypeVar("TSampleMeta", bound=dict[str, Any])
-
-
-class DatasetMeta(spec.Dataset[TSampleMeta], Generic[TSample, TSampleMeta]):
+class DatasetMeta[TSample: dict[str, Any], TSampleMeta: dict[str, Any]](
+    spec.Dataset[TSampleMeta]
+):
     """Dataset wrapper that adds metadata to each sample.
 
     !!! warning
@@ -100,8 +98,8 @@ class DatasetMeta(spec.Dataset[TSampleMeta], Generic[TSample, TSampleMeta]):
         ```
 
     Type Parameters:
-        - `TSample`, `TSampleWithMeta`: sample types before and after adding
-          metadata.
+        TSample: sample type before adding metadata.
+        TSampleMeta: sample type after adding metadata.
 
     Args:
         dataset: underlying dataset.

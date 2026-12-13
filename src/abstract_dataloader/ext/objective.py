@@ -15,27 +15,15 @@ import logging
 from abc import abstractmethod
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import (
-    Any,
-    Generic,
-    Literal,
-    Protocol,
-    TypeVar,
-    cast,
-    runtime_checkable,
-)
+from typing import Any, Literal, Protocol, cast, runtime_checkable
 
 import numpy as np
 import wadler_lindig as wl
 from jaxtyping import Float, Shaped, UInt8
 
-from .types import TArray
+from .types import ArrayLike
 
 logger = logging.getLogger(__name__)
-
-YTrue = TypeVar("YTrue", infer_variance=True)
-YPred = TypeVar("YPred", infer_variance=True)
-
 
 class MissingInputError(Exception):
     """Exception raised when a required input key or attribute is missing."""
@@ -77,7 +65,7 @@ class VisualizationConfig:
 
 
 @runtime_checkable
-class Objective(Protocol, Generic[TArray, YTrue, YPred]):
+class Objective[TArray: ArrayLike, YTrue, YPred](Protocol):
     """Composable training objective.
 
     !!! note
@@ -86,9 +74,9 @@ class Objective(Protocol, Generic[TArray, YTrue, YPred]):
         computed for non-loss metrics!
 
     Type Parameters:
-        - `TArray`: backend (`jax.Array`, `torch.Tensor`, etc.)
-        - `YTrue`: ground truth data type.
-        - `YPred`: model output data type.
+        TArray: backend (`jax.Array`, `torch.Tensor`, etc.)
+        YTrue: ground truth data type.
+        YPred: model output data type.
     """
 
     @abstractmethod
@@ -170,12 +158,8 @@ class Objective(Protocol, Generic[TArray, YTrue, YPred]):
         return {}
 
 
-YTrueAll = TypeVar("YTrueAll", infer_variance=True)
-YPredAll = TypeVar("YPredAll", infer_variance=True)
-
-
 @dataclass
-class MultiObjectiveSpec(Generic[YTrue, YPred, YTrueAll, YPredAll]):
+class MultiObjectiveSpec[YTrue, YPred, YTrueAll, YPredAll]:
     """Specification for a single objective in a multi-objective setup.
 
     The inputs and outputs for each objective are specified using `y_true` and
@@ -196,11 +180,11 @@ class MultiObjectiveSpec(Generic[YTrue, YPred, YTrueAll, YPredAll]):
         keys or callables index the appropriate types for this objective.
 
     Type Parameters:
-        - `YTrue`: objective ground truth data type.
-        - `YHat`: objective model prediction data type.
-        - `YTrueAll`: type of all ground truth data (as loaded by the
+        YTrue: objective ground truth data type.
+        YPred: objective model prediction data type.
+        YTrueAll: type of all ground truth data (as loaded by the
             dataloader).
-        - `YHatAll`: type of all model output data (as produced by the model).
+        YPredAll: type of all model output data (as produced by the model).
 
     Attributes:
         objective: The objective to use.
@@ -281,7 +265,9 @@ class MultiObjectiveSpec(Generic[YTrue, YPred, YTrueAll, YPredAll]):
         return {k: self._index(y_true, spec) for k, spec in self.aux.items()}
 
 
-class MultiObjective(Objective[TArray, YTrue, YPred]):
+class MultiObjective[TArray: ArrayLike, YTrue, YPred](
+    Objective[TArray, YTrue, YPred]
+):
     """Composite objective that combines multiple objectives.
 
     ??? example "Hydra Configuration"
@@ -301,8 +287,9 @@ class MultiObjective(Objective[TArray, YTrue, YPred]):
         ```
 
     Type Parameters:
-        - `YTrue`: ground truth data type.
-        - `YHat`: model output data type.
+        TArray: backend (`jax.Array`, `torch.Tensor`, etc.)
+        YTrue: ground truth data type.
+        YPred: model output data type.
 
     Args:
         strict: if `False`, objectives with missing keys are skipped instead of
