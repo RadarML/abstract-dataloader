@@ -14,11 +14,11 @@ from typing import (
     Any,
     Protocol,
     TypeVar,
+    dataclass_transform,
     runtime_checkable,
 )
 
 from optree.dataclasses import dataclass as _optree_dataclass
-from typing_extensions import dataclass_transform
 
 
 @dataclass_transform(field_specifiers=(field,))

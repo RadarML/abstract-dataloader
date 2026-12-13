@@ -51,7 +51,7 @@ Static type checking via tools such as [pyright](https://microsoft.github.io/pyr
 
 !!! bug "Mypy does not fully support PEP 695"
 
-    The spec currently makes heavy use of backported (via [`typing_extensions`](https://typing-extensions.readthedocs.io/en/latest)) PEP 695 `TypeVar(..., infer_variance=True)` syntax. Unfortunately, Mypy does not [support this yet](https://github.com/python/mypy/issues/17811), so Mypy will always raise type errors.
+    The spec currently makes heavy use of PEP 695 `TypeVar(..., infer_variance=True)` syntax. Unfortunately, Mypy does not [support this yet](https://github.com/python/mypy/issues/17811), so Mypy will always raise type errors.
 
 !!! warning "Static type checking cannot verify array shapes or data types"
 
