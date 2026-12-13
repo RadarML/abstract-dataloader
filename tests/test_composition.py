@@ -93,3 +93,22 @@ def test_parallel():
     raw = [{"a": 1, "b": 2}, {"a": 3, "b": 4}]
     processed = _apply_pipeline(composed, raw)
     assert processed == {"a": [10, 30], "b": [5, 7]}
+
+
+def test_identity():
+    """Test identity transform."""
+    identity = generic.Identity()
+    data = {"a": np.arange(3)}
+    assert identity(data) is data
+
+    composed = generic.ParallelTransforms(a=identity, b=lambda data: data + 1)
+    assert composed({"a": 1, "b": 2}) == {"a": 1, "b": 3}
+
+
+def test_window_picklable():
+    """Test that the default window collate_fn can be pickled."""
+    import pickle
+
+    windowed = generic.Window(_ConcreteSensor(_ConcreteMetadata(5)), past=1)
+    unpickled = pickle.loads(pickle.dumps(windowed))
+    assert unpickled[0] == windowed[0] == [0, 1]

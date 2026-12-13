@@ -412,9 +412,10 @@ class Pipeline[TRaw, TTransformed, TCollated, TProcessed](
     Args:
         sample: sample transform; if `None`, the identity transform is used
             (or the default transform, if overridden).
-        collate: sample collation; if `None`, the provided default is used.
-            Note that there is no fallback for collation, and
-            `NotImplementedError` will be raised if none is provided.
+        collate: sample collation; if `None`, the identity collation is used
+            (or the default collation, if overridden), which returns the
+            sequence of samples unchanged
+            (`TCollated = Sequence[TTransformed]`).
         batch: batch collation; if `None`, the identity transform is used.
     """
 
@@ -451,6 +452,10 @@ class Pipeline[TRaw, TTransformed, TCollated, TProcessed](
 
     def collate(self, data: Sequence[TTransformed]) -> TCollated:
         """Collate a list of data samples into a GPU-ready batch.
+
+        Fallback:
+            Return the input sequence unchanged
+            (`TCollated = Sequence[TTransformed]`).
 
         Args:
             data: A sequence of `TTransformed` data samples.

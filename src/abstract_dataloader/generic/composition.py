@@ -8,6 +8,20 @@ import numpy as np
 from abstract_dataloader import spec
 
 
+class Identity[T](spec.Transform[T, T]):
+    """Identity transform.
+
+    Use this as an explicit no-op, e.g. as a picklable / config-friendly
+    replacement for `lambda x: x`.
+
+    Type Parameters:
+        T: input and output data type.
+    """
+
+    def __call__(self, data: T) -> T:
+        return data
+
+
 class ParallelTransforms[
     TRaw: dict[str, Any], TTransformed: dict[str, Any]
 ](spec.Transform[TRaw, TTransformed]):

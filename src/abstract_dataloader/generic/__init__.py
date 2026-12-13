@@ -10,12 +10,17 @@ Other generic and largely reusable components can be added to this submodule.
     dependencies.
 """
 
-from .composition import DatasetMeta, ParallelPipelines, ParallelTransforms
+from .composition import (
+    DatasetMeta,
+    Identity,
+    ParallelPipelines,
+    ParallelTransforms,
+)
 from .sequence import Metadata, SequencePipeline, Window
 from .sync import Decimate, Empty, Nearest, Next
 
 __all__ = [
-    "DatasetMeta", "ParallelPipelines", "ParallelTransforms",
+    "DatasetMeta", "Identity", "ParallelPipelines", "ParallelTransforms",
     "Metadata", "SequencePipeline", "Window",
     "Decimate", "Empty", "Nearest", "Next"
 ]

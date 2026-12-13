@@ -143,9 +143,8 @@ class Pipeline[TRaw, TTransformed, TCollated, TProcessed](
     Args:
         sample: sample transform; if `None`, the identity transform is used
             (or the default transform, if overridden).
-        collate: sample collation; if `None`, the provided default is used.
-            Note that there is no fallback for collation, and
-            `NotImplementedError` will be raised if none is provided.
+        collate: sample collation; if `None`, the sequence is returned
+            unchanged.
         batch: batch collation; if `None`, the identity transform is used.
     """
 

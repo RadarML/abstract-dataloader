@@ -10,6 +10,8 @@ from jaxtyping import Float64
 
 from abstract_dataloader import abstract, spec
 
+from .composition import Identity
+
 
 @dataclass
 class Metadata(spec.Metadata):
@@ -79,7 +81,7 @@ class Window[SampleStack, Sample, TMetadata: spec.Metadata](
 
         if collate_fn is None:
             collate_fn = cast(
-                Callable[[list[Sample]], SampleStack], lambda x: x)
+                Callable[[list[Sample]], SampleStack], Identity())
         self.collate_fn = collate_fn
 
         self.cropped = crop

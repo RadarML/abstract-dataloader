@@ -3,6 +3,7 @@ site_name = "Abstract Dataloader"
 site_url = "https://radarml.github.io/abstract-dataloader"
 repo_url = "https://github.com/RadarML/abstract-dataloader"
 repo_name = "abstract-dataloader"
+watch = ["src"]
 
 nav = [
   { "About" = [
