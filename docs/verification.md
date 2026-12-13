@@ -12,7 +12,7 @@ The abstract dataloader specification makes heavy use of [generic types](https:/
 
 ```python
 # Definition simplified for readability
-class Sensor(Protocol, Generic[TSample, TMetadata]):
+class Sensor[TSample, TMetadata: Metadata](Protocol):
 
     metadata: TMetadata
 
@@ -25,11 +25,7 @@ class Sensor(Protocol, Generic[TSample, TMetadata]):
 
 !!! note
 
-    In this particular example, `TMetadata` is expected to implement [`Metadata`][abstract_dataloader.spec.Metadata]:
-    ```python
-    TMetadata = TypeVar("TMetadata", bound=Metadata)
-    ```
-    where [`Metadata`][abstract_dataloader.spec.Metadata] is a protocol which requires a `.timestamps` attribute.
+    In this particular example, `TMetadata` is expected to implement [`Metadata`][abstract_dataloader.spec.Metadata] (the `TMetadata: Metadata` bound), which is a protocol that requires a `.timestamps` attribute.
 
 Now, suppose we are declaring an interface which takes any [`Sensor`][abstract_dataloader.spec.Sensor] which loads a (statically and dynamically checkable) `CameraFrame` type and is associated with `VideoMetadata`. We can define this interface as such:
 
@@ -49,9 +45,9 @@ read_frame_with_cond(
 
 Static type checking via tools such as [pyright](https://microsoft.github.io/pyright), which is included with the VSCode python plugin, provides a first line of defense against violating the ADL specification, either by incorrectly using compliant components, or declaring a ADL-compatible component that isn't actually compliant.
 
-!!! bug "Mypy does not fully support PEP 695"
+!!! info "PEP 695 generics"
 
-    The spec currently makes heavy use of PEP 695 `TypeVar(..., infer_variance=True)` syntax. Unfortunately, Mypy does not [support this yet](https://github.com/python/mypy/issues/17811), so Mypy will always raise type errors.
+    The spec declares its generics with [PEP 695](https://peps.python.org/pep-0695/) type parameter syntax (e.g., `class Sensor[TSample, TMetadata: Metadata]`), so the variance of each type parameter is inferred by the type checker. Use a type checker which supports PEP 695, such as pyright or ty.
 
 !!! warning "Static type checking cannot verify array shapes or data types"
 

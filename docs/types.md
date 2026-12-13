@@ -61,8 +61,8 @@ Other, non-standard-library alternatives:
 
     ```python
     @dataclass
-    class Image(Generic[TArray]):
-        image: UInt8[Batch, "B H W 3"]
+    class Image[TArray: torch.Tensor | np.ndarray]:
+        image: UInt8[TArray, "B H W 3"]
         t: Float[TArray, "B"]
     
     # Image[np.ndarray], Image[torch.Tensor], etc.
@@ -84,10 +84,8 @@ To define a generic dataclass container, which can contain pytorch or numpy type
 === "Code"
 
     ```python
-    TArray = TypeVar("TArray", bound=torch.Tensor | np.ndarray)
-
     @dataclass
-    class Image(Generic[TArray]):
+    class Image[TArray: torch.Tensor | np.ndarray]:
         image: UInt8[TArray, "B H W 3"]
         t: Float[TArray, "B"]
     ```
@@ -97,7 +95,6 @@ To define a generic dataclass container, which can contain pytorch or numpy type
     ```python
     # For optree compatibility, use `from optree.dataclasses import dataclass`
     from dataclasses import dataclass
-    from typing import TypeVar
     import torch
     import numpy as np
     from jaxtyping import UInt8, Float
@@ -116,15 +113,15 @@ We can now declare loaders and transforms that interact with this type:
 === "Transforms"
 
     ```python
-    takes_any_image(data: Image[TArray]) -> Image[TArray]: ...
-    takes_numpy_image(data: Image[np.ndarray]) -> Image[np.ndarray]: ...
-    converts_numpy_to_torch(data: Image[np.ndarray]) -> Image[torch.Tensor]: ...
+    def takes_any_image[TArray: torch.Tensor | np.ndarray](data: Image[TArray]) -> Image[TArray]: ...
+    def takes_numpy_image(data: Image[np.ndarray]) -> Image[np.ndarray]: ...
+    def converts_numpy_to_torch(data: Image[np.ndarray]) -> Image[torch.Tensor]: ...
     ```
 
 We can also extend the type to add additional attributes:
 
 ```python
-class DepthImage(Image[TArray]):
+class DepthImage[TArray: torch.Tensor | np.ndarray](Image[TArray]):
     depth: Float[TArray, "B H W"]
 
 takes_any_image(DepthImage(image=..., t=..., depth=...))  # Works
@@ -135,10 +132,10 @@ Finally, in order to allow cross-compatibility between projects without having t
 === "Protocol"
 
     ```python
-    from typing import Protocol
+    from typing import Protocol, runtime_checkable
 
     @runtime_checkable
-    class IsImage(Protocol, Generic[TArray]):
+    class IsImage[TArray: torch.Tensor | np.ndarray](Protocol):
         image: UInt8[TArray, "B H W 3"]
         t: Float[TArray, "B"]
     ```
@@ -146,7 +143,7 @@ Finally, in order to allow cross-compatibility between projects without having t
 === "Redefined Dataclass"
 
     ```python
-    class ImageRedefined(Generic[TArray]):
+    class ImageRedefined[TArray: torch.Tensor | np.ndarray]:
         image: UInt8[TArray, "B H W 3"]
         t: Float[TArray, "B"]
 
@@ -190,25 +187,23 @@ Finally, in order to allow cross-compatibility between projects without having t
 
         ```python
         from dataclasses import dataclass
-        from typing import Protocol, TypeVar
+        from typing import Protocol, runtime_checkable
 
         import torch
         import numpy as np
         from jaxtyping import UInt8, Float
 
-        TArray = TypeVar("TArray", bound=torch.Tensor | np.ndarray)
-
         @dataclass
-        class Image(Generic[TArray]):
+        class Image[TArray: torch.Tensor | np.ndarray]:
             image: UInt8[TArray, "B H W 3"]
             t: Float[TArray, "B"]
 
         @dataclass
-        class DepthImage(Image[TArray]):
+        class DepthImage[TArray: torch.Tensor | np.ndarray](Image[TArray]):
             depth: Float[TArray, "B H W"]
 
         @runtime_checkable
-        class IsImage(Protocol, Generic[TArray]):
+        class IsImage[TArray: torch.Tensor | np.ndarray](Protocol):
             image: UInt8[TArray, "B H W 3"]
             t: Float[TArray, "B"]
         ```
@@ -217,7 +212,7 @@ Finally, in order to allow cross-compatibility between projects without having t
 
         ```python
         from functools import partial
-        from typing import Protocol, TypeVar
+        from typing import Protocol, runtime_checkable
 
         from optree.dataclasses import dataclass as optree_dataclass
         from optree.registry import __GLOBAL_NAMESPACE
@@ -227,19 +222,17 @@ Finally, in order to allow cross-compatibility between projects without having t
 
         dataclass = partial(optree_dataclass, namespace=__GLOBAL_NAMESPACE)
 
-        TArray = TypeVar("TArray", bound=torch.Tensor | np.ndarray)
-
         @dataclass
-        class Image(Generic[TArray]):
+        class Image[TArray: torch.Tensor | np.ndarray]:
             image: UInt8[TArray, "B H W 3"]
             t: Float[TArray, "B"]
 
         @dataclass
-        class DepthImage(Image[TArray]):
+        class DepthImage[TArray: torch.Tensor | np.ndarray](Image[TArray]):
             depth: Float[TArray, "B H W"]
 
         @runtime_checkable
-        class IsImage(Protocol, Generic[TArray]):
+        class IsImage[TArray: torch.Tensor | np.ndarray](Protocol):
             image: UInt8[TArray, "B H W 3"]
             t: Float[TArray, "B"]
         ```
@@ -248,25 +241,23 @@ Finally, in order to allow cross-compatibility between projects without having t
 
         ```python
         from optree.dataclasses import dataclass
-        from typing import Protocol, TypeVar
+        from typing import Protocol, runtime_checkable
 
         import torch
         import numpy as np
         from jaxtyping import UInt8, Float
 
-        TArray = TypeVar("TArray", bound=torch.Tensor | np.ndarray)
-
         @dataclass(namespace="data")
-        class Image(Generic[TArray]):
+        class Image[TArray: torch.Tensor | np.ndarray]:
             image: UInt8[TArray, "B H W 3"]
             t: Float[TArray, "B"]
 
         @dataclass(namespace="data")
-        class DepthImage(Image[TArray]):
+        class DepthImage[TArray: torch.Tensor | np.ndarray](Image[TArray]):
             depth: Float[TArray, "B H W"]
 
         @runtime_checkable
-        class IsImage(Protocol, Generic[TArray]):
+        class IsImage[TArray: torch.Tensor | np.ndarray](Protocol):
             image: UInt8[TArray, "B H W 3"]
             t: Float[TArray, "B"]
         ```

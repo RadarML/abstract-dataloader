@@ -6,16 +6,16 @@ primitives. In order to implement the specification, users simply need to
 "fill in" the methods described here for the types which they wish to
 implement.
 
-!!! type-parameters "Type Parameters"
+!!! info "Type Parameters"
 
     ADL specification protocol types are defined as
     [generics](https://typing.python.org/en/latest/reference/generics.html),
     which are parameterized by other types. These type parameters are
-    documented by a **Type Parameters** section where applicable.
+    documented by a **Class Type Parameters** table where applicable.
 """
 
 from collections.abc import Iterator, Sequence
-from typing import Generic, Protocol, TypeVar, overload, runtime_checkable
+from typing import Protocol, overload, runtime_checkable
 
 import numpy as np
 from jaxtyping import Float, Integer
@@ -51,12 +51,8 @@ class Metadata(Protocol):
     timestamps: Float[np.ndarray, "N"]
 
 
-TSample = TypeVar("TSample", covariant=True)
-TMetadata = TypeVar("TMetadata", bound=Metadata)
-
-
 @runtime_checkable
-class Sensor(Protocol, Generic[TSample, TMetadata]):
+class Sensor[TSample, TMetadata: Metadata](Protocol):
     """A sensor, consisting of a synchronous time-series of measurements.
 
     This protocol is parameterized by generic `TSample` and `TMetadata` types,
@@ -75,10 +71,10 @@ class Sensor(Protocol, Generic[TSample, TMetadata]):
     that reads data with type `Point2D`, but does not specify a metadata type.
 
     Type Parameters:
-        - `TSample`: sample data type which this `Sensor` returns. As a
+        TSample: sample data type which this `Sensor` returns. As a
             convention, we suggest returning "batched" data by default, i.e.
             with a leading singleton axis.
-        - `TMetadata`: metadata type associated with this sensor; must
+        TMetadata: metadata type associated with this sensor; must
             implement [`Metadata`][^.].
 
     Attributes:
@@ -154,10 +150,10 @@ class Synchronization(Protocol):
 
 
 @runtime_checkable
-class Trace(Protocol, Generic[TSample]):
+class Trace[TSample](Protocol):
     """A sensor trace, consisting of multiple simultaneously-recording sensors.
 
-    This protocol is parameterized by a generic `Sample` type, which can encode
+    This protocol is parameterized by a generic `TSample` type, which can encode
     the expected data type of this trace.
 
     !!! question "Why not `Sequence`?"
@@ -171,7 +167,7 @@ class Trace(Protocol, Generic[TSample]):
         to avoid conflicts.
 
     Type Parameters:
-        - `Sample`: sample data type which this `Trace` returns. As a
+        TSample: sample data type which this `Trace` returns. As a
             convention, we suggest returning "batched" data by default, i.e.
             with a leading singleton axis.
     """
@@ -208,7 +204,7 @@ class Trace(Protocol, Generic[TSample]):
 
 
 @runtime_checkable
-class Dataset(Protocol, Generic[TSample]):
+class Dataset[TSample](Protocol):
     """A dataset, consisting of multiple traces concatenated together.
 
     !!! note "[`Trace`][^.] subtypes [`Dataset`][^.]"
@@ -218,7 +214,7 @@ class Dataset(Protocol, Generic[TSample]):
         collection of traces can also take a collection of datasets!
 
     Type Parameters:
-        - `TSample`: sample data type which this `Dataset` returns. As a
+        TSample: sample data type which this `Dataset` returns. As a
             convention, we suggest returning "batched" data by default, i.e.
             with a leading singleton axis.
     """
@@ -239,14 +235,8 @@ class Dataset(Protocol, Generic[TSample]):
         ...
 
 
-TRaw = TypeVar("TRaw", infer_variance=True)
-TTransformed = TypeVar("TTransformed", infer_variance=True)
-TCollated = TypeVar("TCollated", infer_variance=True)
-TProcessed = TypeVar("TProcessed", infer_variance=True)
-
-
 @runtime_checkable
-class Transform(Protocol, Generic[TRaw, TTransformed]):
+class Transform[TRaw, TTransformed](Protocol):
     """Sample or batch-wise transform.
 
     !!! note
@@ -255,8 +245,8 @@ class Transform(Protocol, Generic[TRaw, TTransformed]):
         `Callable[[TRaw], TTransformed]` or `Callable[[Any], Any]`.
 
     Type Parameters:
-        - `TRaw`: Input data type.
-        - `TTransformed`: Output data type.
+        TRaw: Input data type.
+        TTransformed: Output data type.
     """
 
     def __call__(self, data: TRaw) -> TTransformed:
@@ -272,7 +262,7 @@ class Transform(Protocol, Generic[TRaw, TTransformed]):
 
 
 @runtime_checkable
-class Collate(Protocol, Generic[TTransformed, TCollated]):
+class Collate[TTransformed, TCollated](Protocol):
     """Data collation.
 
     !!! note
@@ -283,8 +273,8 @@ class Collate(Protocol, Generic[TTransformed, TCollated]):
         `TRaw` must be a `Sequence[...]`.
 
     Type Parameters:
-        - `TTransformed`: Input data type.
-        - `TCollated`: Output data type.
+        TTransformed: Input data type.
+        TCollated: Output data type.
     """
 
     def __call__(self, data: Sequence[TTransformed]) -> TCollated:
@@ -300,9 +290,7 @@ class Collate(Protocol, Generic[TTransformed, TCollated]):
 
 
 @runtime_checkable
-class Pipeline(
-    Protocol, Generic[TRaw, TTransformed, TCollated, TProcessed]
-):
+class Pipeline[TRaw, TTransformed, TCollated, TProcessed](Protocol):
     """Dataloader transform pipeline.
 
     This protocol is parameterized by four type variables which encode the
@@ -320,10 +308,10 @@ class Pipeline(
         can be sequentially assembled from one or more [`Transform`][^.]s. |
 
     Type Parameters:
-        - `TRaw`: Input data format.
-        - `TTransformed`: Data after the first `transform` step.
-        - `TCollated`: Data after the second `collate` step.
-        - `TProcessed`: Output data format.
+        TRaw: Input data format.
+        TTransformed: Data after the first `transform` step.
+        TCollated: Data after the second `collate` step.
+        TProcessed: Output data format.
     """
 
     def sample(self, data: TRaw) -> TTransformed:
