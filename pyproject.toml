@@ -40,12 +40,13 @@ docs = [
     "zensical >= 0.1.6",
     # zensical requires mkdocstrings >= 1.0
     "mkdocstrings >= 1.0",
-    # Newer griffe (and mkdocstrings-python >= 2, which uses griffelib) parse
-    # `Type Parameters:` sections natively, which breaks our admonition-style
-    # type parameter docs; hold these back until the docstrings are migrated.
-    "mkdocstrings-python-xref == 1.16.3",
-    "mkdocstrings-python == 1.16.6",
-    "griffe == 1.8.0",
+    # griffe >= 1.9 parses `Type Parameters:` sections natively instead of as
+    # admonitions, which breaks our `- `T`: description` style docstrings.
+    # mkdocstrings-python >= 1.17 requires griffe >= 1.12.1, and
+    # mkdocstrings-python-xref >= 2.0 requires mkdocstrings-python >= 2.0.
+    "griffe >= 1.8.0, < 1.9",
+    "mkdocstrings-python >= 1.16.6, < 1.17",
+    "mkdocstrings-python-xref >= 1.16.3, < 2",
     "ruff >= 0.10.0",
 ]
 dev = [
